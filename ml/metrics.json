@@ -1,0 +1,28 @@
+{
+  "trained_at": "2026-12-08T12:41:58+00:00",
+  "rows_used": 440832,
+  "train_accuracy": 0.99,
+  "test_accuracy": 0.9898,
+  "confusion_matrix": [
+    [
+      38128,
+      39
+    ],
+    [
+      859,
+      49141
+    ]
+  ],
+  "features": [
+    "Age",
+    "Tenure",
+    "Usage Frequency",
+    "Support Calls",
+    "Payment Delay",
+    "Total Spend",
+    "Last Interaction",
+    "Gender",
+    "Subscription Type",
+    "Contract Length"
+  ]
+}

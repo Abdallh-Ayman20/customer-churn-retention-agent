@@ -1,0 +1,23 @@
+# One file for Docker and Streamlit Community Cloud:  pip install -r requirements.txt
+
+# Web UI + reading the .env file
+streamlit>=1.40
+python-dotenv>=1.0
+
+# Agent: LangGraph workflow, LangChain tools/messages, Groq LLM client
+langgraph>=1.0,<2.0
+langchain-core>=1.0,<2.0
+langchain>=1.0,<2.0
+langchain-groq>=0.3
+
+# Tools
+scikit-learn==1.9.1      # ML tool; must match the version used to save ml/churn_pipeline.joblib
+pandas>=2.2              # read the CSV
+joblib>=1.4              # load the saved model
+chromadb>=1.0,<2         # vector database tool
+onnxruntime>=1.17        # runs the MiniLM embedding model (no PyTorch needed)
+neo4j>=5.20,<7           # graph database driver
+
+# Tests
+pytest>=8.0
+pytest-asyncio>=0.24     # lets pytest run async tests (the agent is async)

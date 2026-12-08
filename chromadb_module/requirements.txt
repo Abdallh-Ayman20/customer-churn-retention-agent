@@ -1,0 +1,4 @@
+chromadb>=1.0,<2
+# sentence-transformers>=2.7  # only if EMBEDDING_BACKEND=sentence-transformers
+onnxruntime>=1.17
+python-dotenv>=1.0

@@ -1,0 +1,50 @@
+# Local stack: Neo4j + the Streamlit agent.
+#   docker compose up --build -d   -> app:           http://localhost:8501
+#                                     Neo4j browser: http://localhost:7474
+# Data lives in Docker named volumes (inside Docker's disk image) and in this folder.
+
+# project name: containers are called churn-agent-app-1 and churn-agent-neo4j-1
+name: churn-agent
+
+services:
+  # ---------------- Graph database ----------------
+  neo4j:
+    image: neo4j:5-community                 # official Neo4j 5 image (downloaded automatically)
+    environment:
+      # user/password; the password is read from .env (compose stops if it is missing)
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+      NEO4J_server_memory_heap_max__size: 1G    # limit RAM use
+      NEO4J_server_memory_pagecache_size: 512M
+    ports:
+      - "7474:7474"                          # Neo4j Browser (web UI)
+      - "7687:7687"                          # bolt protocol used by the Python driver
+    volumes:
+      - neo4j_data:/data                     # keep the database between restarts
+    healthcheck:                             # "healthy" when the web UI answers
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # ---------------- The agent + Streamlit UI ----------------
+  app:
+    build: .                                 # built from the Dockerfile in this folder
+    env_file: .env                           # GROQ_API_KEY, NEO4J_PASSWORD, ...
+    environment:
+      NEO4J_URI: bolt://neo4j:7687           # inside Docker, Neo4j is reached by its service name
+      DATA_CSV: /app/data/customer_churn_dataset-training-master.csv
+      CHROMA_PATH: /chroma_store             # named volume: SQLite is safer there than on a Windows bind mount
+    ports:
+      - "8501:8501"                          # open http://localhost:8501
+    volumes:
+      - .:/app                               # live code + data/ folder from this project folder
+      - chroma_cache:/root/.cache            # ONNX embedding model download (kept between restarts)
+      - chroma_store:/chroma_store           # the ChromaDB database
+    depends_on:
+      neo4j:
+        condition: service_healthy           # start the app only after Neo4j is ready
+
+volumes:
+  neo4j_data:
+  chroma_cache:
+  chroma_store:

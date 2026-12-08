@@ -1,0 +1,14 @@
+.git
+.env
+.env.aura
+venv
+.venv
+**/__pycache__
+**/chroma_store
+data
+*.csv
+*.zip
+docs
+logs
+.claude
+.vscode
