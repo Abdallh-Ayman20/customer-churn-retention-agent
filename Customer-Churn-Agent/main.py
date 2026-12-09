@@ -1,10 +1,3 @@
-"""Command-line chat with the agent (the Streamlit app is the web version).
-
-Run from inside this folder:
-    cd Customer-Churn-Agent
-    python main.py
-Type 'exit' to quit.
-"""
 import asyncio
 import logging
 
@@ -14,7 +7,6 @@ from agent.graph import build_agent
 from integration.dependencies import get_llm, get_tools
 
 
-# Print the agent/tool log lines (iteration, action, input, output) while it runs.
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s"
@@ -27,14 +19,13 @@ async def main():
     print("       CUSTOMER CHURN RETENTION AGENT")
     print("=" * 55)
 
-    # Load llm and tools
+    # load llm and tools
     llm = get_llm()
     tools = get_tools()
 
     # LangGraph workflow.
     agent = build_agent(llm, tools)
 
-    # Messages of earlier turns, so the agent remembers the conversation.
     conversation_history = []
 
     print("\nAgent is ready!")
@@ -52,7 +43,6 @@ async def main():
             print("Please enter a valid message.\n")
             continue
 
-        # A fresh state for every question: iteration counter starts at 0.
         initial_state = {
             "messages": [
                 *conversation_history,

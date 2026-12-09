@@ -1,7 +1,4 @@
 """System prompt: the instructions the LLM receives before every decision.
-
-It explains the 3 tools, when to use each one, and the project rules
-(max 5 rounds, ask for missing data, never invent values, name sources).
 """
 
 AGENT_SYSTEM_PROMPT = """
