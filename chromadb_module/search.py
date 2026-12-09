@@ -1,13 +1,9 @@
-"""Semantic search over the retention knowledge base."""
+ 
 from vector_store import get_collection
 
 
 def semantic_search(query, top_k=3, topic=None):
-    """Return the top_k most relevant chunks for `query`.
-
-    Each result: {text, source, title, section, topic, risk_signal, score}
-    `score` is cosine similarity (higher = more relevant, max 1.0).
-    """
+ 
     if not query or not query.strip():
         raise ValueError("query must not be empty")
     collection = get_collection()
