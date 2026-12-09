@@ -1,16 +1,7 @@
-"""Cypher queries used by graph_service.py (the functions the agent tool calls).
-
-Cypher reminder:
-    MATCH (a:Label {prop: $value})   find nodes
-    -[:REL]->                        follow a relationship
-    OPTIONAL MATCH                   like MATCH but keeps the row if nothing is found
-    RETURN x AS name                 the columns of the result
-"""
 from database import run_query
 
 
 def get_customer_by_id(customer_id):
-    """All stored facts of one customer, or None if the id is not in the graph."""
     query = """
     MATCH (c:Customer {customer_id: $customer_id})
     OPTIONAL MATCH (c)-[:HAS_GENDER]->(g:Gender)
@@ -33,8 +24,8 @@ def get_customer_by_id(customer_id):
     results = run_query(query, {"customer_id": int(customer_id)})
     return results[0] if results else None
 
+
 def get_customers_by_churn(churn, limit=20):
-    """Example customers whose dataset Churn value is 0 or 1."""
     query = """
     MATCH (c:Customer)-[:HAS_CHURN_STATUS]->(cs:ChurnStatus {value: $churn})
     RETURN c.customer_id AS customer_id,
@@ -49,8 +40,8 @@ def get_customers_by_churn(churn, limit=20):
     """
     return run_query(query, {"churn": str(int(churn)), "limit": int(limit)})
 
+
 def count_by_subscription_and_churn():
-    """How many customers per plan stayed (0) / churned (1)."""
     query = """
     MATCH (c:Customer)-[:HAS_SUBSCRIPTION_TYPE]->(s:SubscriptionType)
     MATCH (c)-[:HAS_CHURN_STATUS]->(cs:ChurnStatus)
@@ -61,8 +52,8 @@ def count_by_subscription_and_churn():
     """
     return run_query(query)
 
+
 def get_customers_by_subscription(subscription_type, limit=20):
-    """Example customers on one plan."""
     query = """
     MATCH (c:Customer)-[:HAS_SUBSCRIPTION_TYPE]->(s:SubscriptionType {value: $subscription_type})
     OPTIONAL MATCH (c)-[:HAS_CHURN_STATUS]->(cs:ChurnStatus)
@@ -78,8 +69,8 @@ def get_customers_by_subscription(subscription_type, limit=20):
         "limit": int(limit)
     })
 
+
 def get_graph_counts():
-    """Number of nodes of each customer-graph label."""
     query = """
     MATCH (c:Customer)
     WITH count(c) AS customers
@@ -97,11 +88,7 @@ def get_graph_counts():
     return results[0] if results else {}
 
 
-# ---------------- Retention knowledge graph (knowledge_graph.py) ----------------
-
 def get_offers_with_rules(subscription_type=None):
-    """Offers (optionally only those available on one plan) with their rules,
-    target segment and plans."""
     query = """
     MATCH (o:Offer)
     WHERE $plan IS NULL OR (o)-[:AVAILABLE_ON]->(:SubscriptionType {value: $plan})
@@ -133,8 +120,6 @@ def get_segments_with_rules():
 
 
 def get_upgrade_paths(subscription_type, contract_length):
-    """Plans / contracts reachable by 1 or 2 UPGRADES_TO steps
-    (e.g. Basic -> Standard -> Premium)."""
     query = """
     OPTIONAL MATCH (:SubscriptionType {value: $plan})-[:UPGRADES_TO*1..2]->(p:SubscriptionType)
     WITH collect(DISTINCT p.value) AS plan_upgrades

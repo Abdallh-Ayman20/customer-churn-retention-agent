@@ -1,24 +1,5 @@
-"""Retention knowledge graph: segments, service plans, offers, eligibility rules.
-
-The customer graph (import_data.py) holds the CSV facts. This script adds the
-business knowledge the project asks for, and links it to the existing
-SubscriptionType / ContractLength nodes:
-
-    (Offer)-[:AVAILABLE_ON]->(SubscriptionType)        which plans can get the offer
-    (Offer)-[:TARGETS]->(Segment)                      which customer segment it is for
-    (Offer)-[:REQUIRES]->(EligibilityRule)             conditions a customer must meet
-    (Segment)-[:DEFINED_BY]->(EligibilityRule)         how a customer falls in a segment
-    (SubscriptionType)-[:UPGRADES_TO]->(SubscriptionType)
-    (ContractLength)-[:UPGRADES_TO]->(ContractLength)
-
-The offers are a sample catalogue written for this project; they follow the
-retention documents stored in ChromaDB.
-
-Usage:  python knowledge_graph.py
-"""
 from database import run_query
 
-# rule id -> (customer field, operator, value, description)
 RULES = {
     "R_PAY_LATE":    ("payment_delay", ">", 7, "Payment delay is more than 7 days"),
     "R_PAY_OK":      ("payment_delay", "<=", 15, "Payment delay is at most 15 days"),
@@ -32,7 +13,6 @@ RULES = {
     "R_SPEND_HIGH":  ("total_spend", ">=", 800, "Total spend is 800 or more"),
 }
 
-# segment -> (description, rule ids)
 SEGMENTS = {
     "Late Payers":          ("Customers who pay late", ["R_PAY_LATE"]),
     "Service Frustrated":   ("Customers with many support calls", ["R_CALLS_HIGH"]),
@@ -44,7 +24,6 @@ SEGMENTS = {
     "Loyal":                ("Long-tenure customers", ["R_TENURE_LONG"]),
 }
 
-# offer -> (description, benefit, segment, plans, rule ids)
 OFFERS = {
     "Payment Plan Flexibility": (
         "Split the overdue amount into instalments and move the billing date",
@@ -111,13 +90,16 @@ def seed_knowledge_graph():
 
     for plan, info in PLAN_INFO.items():
         run_query("MERGE (p:SubscriptionType {value: $v}) SET p += $info", {"v": plan, "info": info})
+
     run_query("""
         MATCH (b:SubscriptionType {value:'Basic'}), (s:SubscriptionType {value:'Standard'}),
               (p:SubscriptionType {value:'Premium'})
         MERGE (b)-[:UPGRADES_TO]->(s) MERGE (s)-[:UPGRADES_TO]->(p)
     """)
+
     for c in ("Monthly", "Quarterly", "Annual"):
         run_query("MERGE (:ContractLength {value: $v})", {"v": c})
+
     run_query("""
         MATCH (m:ContractLength {value:'Monthly'}), (q:ContractLength {value:'Quarterly'}),
               (a:ContractLength {value:'Annual'})
