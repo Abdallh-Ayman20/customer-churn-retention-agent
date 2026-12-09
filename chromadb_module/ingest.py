@@ -1,10 +1,4 @@
-"""Read retention documents -> chunk -> embed -> store in ChromaDB.
 
-Usage:
-    python ingest.py                  # uses ./retention_docs
-    python ingest.py --docs-dir PATH  # custom folder of .md/.txt files
-Re-running rebuilds the collection from scratch, so it is safe to repeat.
-"""
 import argparse
 
 from chunking import chunk_documents, load_documents
